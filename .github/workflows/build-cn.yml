@@ -1,0 +1,78 @@
+name: Build Chinese DMG
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode 26.6
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app
+
+      - name: Resolve Swift packages
+        run: xcodebuild -resolvePackageDependencies -project Compositor.xcodeproj -scheme Compositor
+
+      - name: Build Release (ad-hoc)
+        run: |
+          xcodebuild archive \
+            -project Compositor.xcodeproj -scheme Compositor -configuration Release \
+            -destination "generic/platform=macOS" \
+            -archivePath "$RUNNER_TEMP/Compositor.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="-" DEVELOPMENT_TEAM=""
+
+      - name: Assemble app
+        run: |
+          set -e
+          APP="$RUNNER_TEMP/Compositor.xcarchive/Products/Applications/Compositor.app"
+          test -d "$APP"
+          STAGE="$RUNNER_TEMP/stage"
+          mkdir -p "$STAGE"
+          cp -R "$APP" "$STAGE/Compositor.app"
+          APP="$STAGE/Compositor.app"
+
+          # 注入语言包
+          mkdir -p "$APP/Contents/Resources/zh-Hans.lproj"
+          cp zh-Hans-Localizable.strings "$APP/Contents/Resources/zh-Hans.lproj/Localizable.strings"
+          chmod 644 "$APP/Contents/Resources/zh-Hans.lproj/Localizable.strings"
+
+          # 设开发区域 + 允许混合本地化
+          /usr/libexec/PlistBuddy -c 'Set :CFBundleDevelopmentRegion zh-Hans' "$APP/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Add :CFBundleAllowMixedLocalizations bool true' "$APP/Contents/Info.plist" 2>/dev/null || \
+          /usr/libexec/PlistBuddy -c 'Set :CFBundleAllowMixedLocalizations true' "$APP/Contents/Info.plist"
+
+          # 提取 entitlements 后 ad-hoc 重签
+          codesign -d --entitlements :- "$APP" > "$RUNNER_TEMP/ents.plist" 2>/dev/null || true
+          if [ -s "$RUNNER_TEMP/ents.plist" ]; then
+            codesign --force --sign - --entitlements "$RUNNER_TEMP/ents.plist" "$APP"
+          else
+            codesign --force --sign - "$APP"
+          fi
+          xattr -cr "$APP" 2>/dev/null || true
+          codesign --verify --strict "$APP" && echo "SIGN_OK"
+
+      - name: Make DMG
+        run: |
+          set -e
+          hdiutil create -volname "Compositor CN" \
+            -srcfolder "$RUNNER_TEMP/stage/Compositor.app" \
+            -ov -format UDZO "$RUNNER_TEMP/Compositor-CN.dmg"
+          ls -lh "$RUNNER_TEMP/Compositor-CN.dmg"
+          cp "$RUNNER_TEMP/Compositor-CN.dmg" Compositor-CN.dmg
+
+      - name: Publish Release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create cn-1.9.2 Compositor-CN.dmg \
+            --title "Compositor 1.9.2 简体中文源码级汉化版" \
+            --notes "源码级汉化：右键菜单、图层子菜单动态文案已翻译；rawValue 内部保持英文，工程文件与 MCP 兼容。ad-hoc 签名，首次打开需右键→打开。" \
+            --clobber

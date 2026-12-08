@@ -210,7 +210,7 @@ struct NewCanvasSheet: View {
                 TextField(title, text: text).textFieldStyle(.plain)
                     .focused($focusedField, equals: field)
                     .accessibilityIdentifier(title.lowercased() + "Input")
-                Text(unit.rawValue).foregroundStyle(.secondary)
+                Text(NSLocalizedString(String(describing: unit.rawValue), comment: "")).foregroundStyle(.secondary)
             }
             // In Light, white at 60% over the surround: a gray field read as disabled, and solid white glared. Dark keeps
             // its faint tint.

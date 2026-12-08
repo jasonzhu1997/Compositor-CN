@@ -26,7 +26,7 @@ struct CompositorSettingsView: View {
                     } label: {
                         VStack(spacing: 4) {
                             Image(systemName: tab.symbol).font(.system(size: 20)).frame(height: 24)
-                            Text(tab.rawValue)
+                            Text(NSLocalizedString(String(describing: tab.rawValue), comment: ""))
                         }
                         .frame(width: 78, height: 52)
                         .foregroundStyle(page == tab ? .primary : .secondary)
@@ -94,7 +94,7 @@ private struct GeneralSettings: View {
                         CompositorSegmentedPicker("Appearance", selection: Binding(get: { appearance }, set: { option in
                             appearance = option
                             option.apply()
-                        }), options: CompositorAppearance.allCases) { Text($0.rawValue) }
+                        }), options: CompositorAppearance.allCases) { Text(NSLocalizedString(String(describing: $0.rawValue), comment: "")) }
                         .fixedSize()
                     }
                 }
@@ -241,7 +241,7 @@ private struct MCPClientRow: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 5) {
-                    Text(client.rawValue).font(SettingsText.name)
+                    Text(NSLocalizedString(String(describing: client.rawValue), comment: "")).font(SettingsText.name)
                     if allowed, client == .chatGPT ? connect.chatGPTConnected : client == .claude && connect.claudeConnected {
                         Circle().fill(.green).frame(width: 6, height: 6).accessibilityLabel("Connected")
                     }

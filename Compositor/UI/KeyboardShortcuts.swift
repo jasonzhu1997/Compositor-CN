@@ -289,7 +289,7 @@ struct KeyboardShortcutsSettings: View {
                         Text(group).font(.headline).padding(.top, 8)
                         ForEach(matches(in: group)) { definition in
                             HStack {
-                                Text(definition.title)
+                                Text(NSLocalizedString(definition.title, comment: ""))
                                 Spacer()
                                 ShortcutRecorder(chord: draft[definition.id] ?? definition.original,
                                     recording: recording == definition.id,

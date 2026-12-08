@@ -21,7 +21,7 @@ struct LevelsSheet: View {
             // The channel at the histogram's left edge, Reset across from it.
             HStack {
                 Picker("Channel", selection: Binding(get: { settings.channel }, set: { channel in update { $0.channel = channel } })) {
-                    ForEach(LevelsChannel.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    ForEach(LevelsChannel.allCases, id: \.self) { Text(NSLocalizedString(String(describing: $0.rawValue), comment: "")).tag($0) }
                 }.fixedSize()
                 Spacer()
                 Button("Reset") { edit?.sampleMode = nil; update { $0 = LevelsSettings() } }
@@ -69,7 +69,7 @@ struct LevelsSheet: View {
                 Text("Auto").font(.caption).foregroundStyle(.secondary)
                 HStack {
                     ForEach(LevelsAuto.allCases, id: \.self) { mode in
-                        Button(mode.rawValue) { session.autoLevels(mode) }
+                        Button(NSLocalizedString(String(describing: mode.rawValue), comment: "")) { session.autoLevels(mode) }
                     }
                 }.disabled(edit?.histogramReady != true)
             }
