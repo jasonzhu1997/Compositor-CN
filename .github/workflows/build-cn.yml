@@ -73,7 +73,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          gh release delete cn-1.9.2 --yes --cleanup-tag 2>/dev/null || true
           gh release create cn-1.9.2 Compositor-CN.dmg \
             --title "Compositor 1.9.2 简体中文源码级汉化版" \
-            --notes "源码级汉化：右键菜单、图层子菜单动态文案已翻译；rawValue 内部保持英文，工程文件与 MCP 兼容。ad-hoc 签名，首次打开需右键→打开。" \
-            --clobber
+            --notes "源码级汉化：右键菜单、图层子菜单动态文案已翻译；rawValue 内部保持英文，工程文件与 MCP 兼容。ad-hoc 签名，首次打开需右键→打开。"
