@@ -5,16 +5,16 @@ struct LassoControls: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text(NSLocalizedString(session.tool == .marquee ? "Marquee" : session.tool == .wand ? "Magic" : "Lasso").font(ToolHeaderStyle.titleFont)
+            Text(session.tool == .marquee ? "Marquee" : session.tool == .wand ? "Magic" : "Lasso").font(ToolHeaderStyle.titleFont)
             ScrollView(.horizontal) {
-                HStack(spacing: 12, comment: "")) {
+                HStack(spacing: 12) {
                     if session.tool == .marquee {
                         CompositorSegmentedPicker("Shape", selection: Binding(get: { session.marqueeKind }, set: { kind in
                             session.cancelLasso()
                             session.marqueeKind = kind
                         }),
                                                  options: LassoKind.marqueeChoices) {
-                            Text(NSLocalizedString(String(describing: $0.rawValue), comment: ""))
+                            Text($0.rawValue)
                         }.fixedSize()
                         .help("Press M to switch between Rectangle and Ellipse")
                     }
@@ -24,7 +24,7 @@ struct LassoControls: View {
                             session.wandMode = mode
                         }),
                                                  options: WandMode.allCases) {
-                            Text(NSLocalizedString(String(describing: $0.rawValue), comment: ""))
+                            Text($0.rawValue)
                         }.fixedSize()
                         .help("Press Tab to switch between Wand and Object")
                     }
@@ -34,7 +34,7 @@ struct LassoControls: View {
                             session.lassoKind = kind
                         }),
                                                  options: LassoKind.lassoChoices) {
-                            Text(NSLocalizedString(String(describing: $0.rawValue), comment: ""))
+                            Text($0.rawValue)
                         }.fixedSize()
                         .help("Press L to switch between Freehand and Polygonal")
                     }
@@ -42,7 +42,7 @@ struct LassoControls: View {
                     CompositorSegmentedPicker("Mode", selection: Binding(get: { session.displayedSelectionMode },
                                                       set: { session.selectionModeChoice = $0 }),
                                              options: SelectionMode.allCases) {
-                        Text(NSLocalizedString(String(describing: $0.rawValue), comment: ""))
+                        Text($0.rawValue)
                     }.fixedSize()
                                                       .help("Hold Shift to add or Option to subtract for one outline")
                     if session.tool == .wand, session.wandMode == .wand { wandControls }
