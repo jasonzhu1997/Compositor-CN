@@ -98,7 +98,7 @@ struct LayersFooter: View {
                 .help("New filter layer").accessibilityLabel("New filter layer")
                 .disabled(!session.layersLookEditable)
             FooterMenu(systemName: "sparkles", items: LayerEffectKind.allCases.map { kind in
-                (NSLocalizedString(kind.rawValue + "…", comment: ""), { session.addEffect(kind) })
+                (NSLocalizedString(kind.rawValue, comment: "") + "…", { session.addEffect(kind) })
             })
                 .help("Add layer effect").accessibilityLabel("Layer effects")
                 .accessibilityIdentifier("layerEffects").disabled(!session.layersLookEditable || session.activeLayer?.isGroup != false || session.activeLayer?.asset == nil)

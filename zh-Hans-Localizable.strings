@@ -1608,3 +1608,8 @@
 "Delete Levels" = "删除色阶";
 "Delete Invert" = "删除反相";
 "Delete Content-Aware Fill" = "删除内容识别填充";
+"Volumetric Light…" = "体积光…";
+"Rim Light…" = "边缘光…";
+"Lens Correction…" = "镜头校正…";
+"Camera Raw Filter…" = "Camera Raw 滤镜…";
+"Remove Background…" = "移除背景…";

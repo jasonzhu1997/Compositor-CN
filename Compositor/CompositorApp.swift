@@ -8,7 +8,7 @@ struct CompositorApp: App {
     @AppStorage("navigator.visible") private var showsNavigator = false
     private var session: EditorSession { applicationDelegate.session }
     private func filterMenuItem(_ kind: FilterKind) -> some View {
-        Button(NSLocalizedString("\(kind.rawValue)…", comment: "")) { session.beginFilter(kind) }
+        Button(NSLocalizedString(kind.rawValue, comment: "") + "…") { session.beginFilter(kind) }
             .disabled(!(kind == .vignette ? session.canVignette : session.canAdjustColors) || session.hueSaturation != nil)
     }
     var body: some Scene {
@@ -321,7 +321,7 @@ struct CompositorApp: App {
                     Button("Hue/Saturation…") { session.beginHueSaturation() }
                         .configuredKeyboardShortcut("u").disabled(!session.canAdjustColors)
                     ForEach([FilterKind.blackWhite, .colorBalance, .exposure, .gradientMap, .grain], id: \.self) { kind in
-                        Button(NSLocalizedString("\(kind.rawValue)…", comment: "")) { session.beginFilter(kind) }
+                        Button(NSLocalizedString(kind.rawValue, comment: "") + "…") { session.beginFilter(kind) }
                             .disabled(!session.canAdjustColors || session.hueSaturation != nil)
                     }
                     Button(session.isMaskSelected ? "Invert Mask" : "Invert") { Task { await session.invertPixels() } }
@@ -366,11 +366,11 @@ struct CompositorApp: App {
                     Menu("New Adjustment Layer") {
                         // The Image menu's adjustments, then the Filter menu's filters.
                         ForEach(AdjustmentKind.imageAdjustments, id: \.self) { kind in
-                            Button(NSLocalizedString(kind.rawValue + (kind.isEditable ? "…" : ""), comment: "")) { session.addAdjustment(kind) }
+                            Button(NSLocalizedString(kind.rawValue, comment: "") + (kind.isEditable ? "…" : "")) { session.addAdjustment(kind) }
                         }
                         Divider()
                         ForEach(AdjustmentKind.filters, id: \.self) { kind in
-                            Button(NSLocalizedString(kind.rawValue + "…", comment: "")) { session.addAdjustment(kind) }
+                            Button(NSLocalizedString(kind.rawValue, comment: "") + "…") { session.addAdjustment(kind) }
                         }
                     }.disabled(!session.canEditLayers || session.document == nil)
                     Button("Edit Adjustment…") {
